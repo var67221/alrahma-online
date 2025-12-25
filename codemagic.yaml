@@ -1,6 +1,6 @@
 workflows:
   ios-workflow:
-    name: iOS IPA Build (Force Unsigned)
+    name: iOS IPA Build (Manual Xcodebuild)
     environment:
       flutter: stable
       xcode: latest
@@ -11,17 +11,24 @@ workflows:
         script: find . -name "Podfile" -execdir pod install \;
       - name: Build iOS (Force Unsigned)
         script: |
-          flutter build ios --release --no-codesign --no-pub --verbose \
-            --build-name=1.0.0 --build-number=1 \
-            -- --allowProvisioningUpdates=NO \
-               CODE_SIGNING_ALLOWED=NO \
-               CODE_SIGNING_REQUIRED=NO \
-               CODE_SIGN_IDENTITY="" \
-               EXPANDED_CODE_SIGN_IDENTITY=""
+          # الانتقال لمجلد iOS
+          cd ios
+          # بناء التطبيق باستخدام Xcode مباشرة لتجاوز فحوصات Flutter
+          xcodebuild -workspace Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            clean build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY=""
       - name: Package IPA
         script: |
           mkdir -p Payload
-          mv build/ios/iphoneos/Runner.app Payload/
+          # البحث عن ملف التطبيق الناتج (قد يكون المسار مختلفاً قليلاً مع xcodebuild المباشر)
+          # عادة يكون في ios/build/Release-iphoneos/
+          mv ios/build/Release-iphoneos/Runner.app Payload/
           zip -r Runner.ipa Payload
     artifacts:
       - Runner.ipa

@@ -1,6 +1,6 @@
 workflows:
   ios-workflow:
-    name: iOS Simulator Build (No Account)
+    name: iOS IPA Build (For Sideloading)
     environment:
       flutter: stable
       xcode: latest
@@ -9,7 +9,12 @@ workflows:
         script: flutter pub get
       - name: Pod install
         script: find . -name "Podfile" -execdir pod install \;
-      - name: Build iOS for Simulator
-        script: flutter build ios --release --simulator --no-codesign
+      - name: Build iOS (No Codesign)
+        script: flutter build ios --release --no-codesign
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          mv build/ios/iphoneos/Runner.app Payload/
+          zip -r Runner.ipa Payload
     artifacts:
-      - build/ios/iphonesimulator/Runner.app
+      - Runner.ipa

@@ -1,0 +1,15 @@
+workflows:
+  ios-workflow:
+    name: iOS Build (No Signing)
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Get dependencies
+        script: flutter pub get
+      - name: Pod install
+        script: find . -name "Podfile" -execdir pod install \;
+      - name: Build iOS
+        script: flutter build ios --release --no-codesign
+    artifacts:
+      - build/ios/iphoneos/Runner.app

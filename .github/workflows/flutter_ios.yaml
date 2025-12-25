@@ -33,6 +33,7 @@ jobs:
             -scheme Runner \
             -configuration Release \
             -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
             clean build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -42,7 +43,7 @@ jobs:
       - name: Create IPA
         run: |
           mkdir -p Payload
-          mv ios/build/Release-iphoneos/Runner.app Payload/
+          mv ios/build/Build/Products/Release-iphoneos/Runner.app Payload/
           zip -r Runner.ipa Payload
           
       - name: Upload IPA
